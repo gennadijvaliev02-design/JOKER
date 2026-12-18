@@ -148,6 +148,10 @@
   });
 
   settingsButton?.addEventListener("click", () => {
+    if (typeof window.JokerSettings?.open === "function") {
+      window.JokerSettings.open();
+      return;
+    }
     showMenuToast(texts[window.JokerLanguage || "ru"].settingsToast);
   });
 

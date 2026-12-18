@@ -563,6 +563,7 @@ function renderPlayers() {
 
     setElementText(view.name, player.seat === "bottom" ? "Ты" : player.name);
     setElementText(view.avatarInitial, player.name.slice(0, 1).toUpperCase());
+    window.JokerAvatars?.applyToSeat?.(view.avatar, player);
     setElementText(view.orderBadge, String(player.order));
     setElementText(view.order, String(player.order));
     setElementText(view.bid, formatBid(player.bid));
@@ -2452,6 +2453,10 @@ function showExitDialog() {
     createDialogButton("Продолжить", "primary", () => {
       elements.gameDialog.hidden = true;
     }),
+    createDialogButton("⚙ Настройки", "", () => {
+      elements.gameDialog.hidden = true;
+      window.JokerSettings?.open?.();
+    }),
     createDialogButton("В меню", "", goToMainMenu),
   );
   elements.gameDialog.hidden = false;
@@ -2764,7 +2769,12 @@ function clamp(value, min, max) {
 }
 
 function getDelay(delay) {
-  return state.autoPlay ? 0 : delay;
+  if (state.autoPlay) return 0;
+  if (delay <= 0) return delay;
+  const mult = typeof window.JokerSettings?.getSpeedMultiplier === "function"
+    ? window.JokerSettings.getSpeedMultiplier()
+    : 1;
+  return mult === 1 ? delay : Math.max(40, Math.round(delay * mult));
 }
 
 function initAudio() {
@@ -2788,7 +2798,7 @@ function resumeAudio() {
 }
 
 function playSound(type) {
-  if (state.autoPlay) {
+  if (state.autoPlay || window.JokerSettings?.isSoundEnabled?.() === false) {
     return;
   }
 
@@ -2850,7 +2860,11 @@ function getBotPlayDelay() {
 }
 
 function getBotDecisionDelay() {
-  return state.autoPlay ? 0 : getRandomDelay(700, 1100);
+  if (state.autoPlay) return 0;
+  const mult = typeof window.JokerSettings?.getSpeedMultiplier === "function"
+    ? window.JokerSettings.getSpeedMultiplier()
+    : 1;
+  return mult < 1 ? getRandomDelay(260, 460) : getRandomDelay(700, 1100);
 }
 
 function getRandomDelay(min, max) {

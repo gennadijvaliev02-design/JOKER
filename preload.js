@@ -9,10 +9,14 @@
   };
 
   function getCardImagePaths() {
-    return createJokerDeck().map((card) => {
+    const cards = createJokerDeck().map((card) => {
       if (card.type === "joker") return `cards/joker_${card.color}.png`;
       return `cards/${card.rank}_${card.suit}.png`;
     });
+    const avatars = typeof window.JokerAvatars?.getPreloadPaths === "function"
+      ? window.JokerAvatars.getPreloadPaths()
+      : [];
+    return [...cards, ...avatars];
   }
 
   function loadCardImage(src) {

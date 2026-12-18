@@ -101,6 +101,7 @@
 
         setText(view.name, player.seat === "bottom" ? "Ты" : player.name);
         setText(view.avatarInitial, player.name.slice(0, 1).toUpperCase());
+        window.JokerAvatars?.applyToSeat?.(view.avatar, player);
         setText(view.orderBadge, String(player.order));
         if (view.orderBadge) {
           const orderVisibility = state.phase === "ace-deal" ? "hidden" : "visible";

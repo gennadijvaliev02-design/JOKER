@@ -38,6 +38,7 @@
       winner: "Победитель",
       exitQuestion: "Выйти из партии?",
       continue: "Продолжить",
+      settings: "⚙ Настройки",
       toMenu: "В меню",
       mainMenu: "Главное меню",
       newGame: "Новая партия",
@@ -78,6 +79,7 @@
       winner: "Winner",
       exitQuestion: "Leave the match?",
       continue: "Continue",
+      settings: "⚙ Settings",
       toMenu: "To menu",
       mainMenu: "Main menu",
       newGame: "New game",
@@ -256,6 +258,8 @@
       const value = button.textContent
         .replace(/^Продолжить$/i, copy.continue)
         .replace(/^Continue$/i, copy.continue)
+        .replace(/^⚙\s*Настройки$/i, copy.settings)
+        .replace(/^⚙\s*Settings$/i, copy.settings)
         .replace(/^В меню$/i, copy.toMenu)
         .replace(/^To menu$/i, copy.toMenu)
         .replace(/^Главное меню$/i, copy.mainMenu)

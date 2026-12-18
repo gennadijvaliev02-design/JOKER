@@ -72,6 +72,7 @@
         const avatar = document.createElement("span");
         avatar.className = "pulka-summary-avatar";
         avatar.textContent = getInitial(item.player);
+        window.JokerAvatars?.applyToBadge?.(avatar, item.player);
 
         const name = document.createElement("span");
         name.className = "pulka-summary-name";

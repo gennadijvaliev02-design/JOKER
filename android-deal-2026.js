@@ -299,6 +299,7 @@
   }
 
   function prepareDealSound() {
+    if (window.JokerSettings?.isSoundEnabled?.() === false) return null;
     const context = state.audioContext;
     if (!context) return null;
     context.resume?.().catch(() => {});
@@ -322,7 +323,7 @@
   }
 
   function playDealTick(sound, delay = 0) {
-    if (!sound) return;
+    if (!sound || window.JokerSettings?.isSoundEnabled?.() === false) return;
     const { context, buffer, duration, frames, variants } = sound;
     const source = context.createBufferSource();
     const filter = context.createBiquadFilter();

@@ -59,6 +59,7 @@
     const avatar = document.createElement("div");
     avatar.className = "podium-avatar";
     avatar.textContent = getInitial(item.player);
+    window.JokerAvatars?.applyToBadge?.(avatar, item.player);
 
     const name = document.createElement("div");
     name.className = "podium-name";
@@ -94,6 +95,7 @@
     const avatar = document.createElement("div");
     avatar.className = "winner-avatar";
     avatar.textContent = getInitial(winner);
+    window.JokerAvatars?.applyToBadge?.(avatar, winner);
 
     const name = document.createElement("div");
     name.className = "winner-name";

@@ -1,0 +1,62 @@
+/* Stylized bot portrait avatars (Batman, Joker, Harley) across table, pulka summary, and podium. */
+.avatar.has-bot-avatar {
+  position: relative;
+  overflow: visible !important;
+  padding: 0 !important;
+  background-color: #081820 !important;
+}
+
+.pulka-summary-avatar.has-bot-avatar,
+.podium-avatar.has-bot-avatar,
+.winner-avatar.has-bot-avatar {
+  position: relative;
+  overflow: hidden;
+  padding: 0 !important;
+  background-color: #081820 !important;
+}
+
+.avatar-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity 140ms ease-out;
+}
+
+.avatar-photo.is-loaded {
+  opacity: 1;
+}
+
+/* Keep the fallback initial letter visible until the PNG finishes loading. */
+.has-bot-avatar.is-avatar-loaded > .avatar-initial {
+  opacity: 0;
+}
+
+/* Keep emotion overlays from game-emotions.js strictly above the portrait photo. */
+.avatar .avatar-emotion,
+.avatar .emotion-badge,
+.avatar .emotion-bubble {
+  z-index: 4;
+}
+
+/* Distinct character ring accents matching each portrait palette. */
+.has-bot-avatar.is-avatar-batman {
+  border-color: rgba(114, 198, 255, 0.86) !important;
+}
+
+.has-bot-avatar.is-avatar-joker {
+  border-color: rgba(186, 118, 255, 0.88) !important;
+}
+
+.has-bot-avatar.is-avatar-harley {
+  border-color: rgba(255, 108, 134, 0.88) !important;
+}

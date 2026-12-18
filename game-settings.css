@@ -1,0 +1,315 @@
+/* Game Settings modal — dark-emerald & gold style, zero blur, fits 640x360 + cutouts. */
+.settings-overlay[hidden] {
+  display: none !important;
+}
+
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 460;
+  display: grid;
+  place-items: center;
+  padding:
+    max(8px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px));
+  background: rgba(2, 10, 14, 0.84);
+  opacity: 0;
+  pointer-events: none;
+  contain: layout paint style;
+  transition: opacity 140ms ease-out;
+}
+
+.settings-overlay.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.settings-modal {
+  position: relative;
+  width: min(470px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 24px));
+  max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 18px 20px 16px;
+  border: 1.5px solid rgba(226, 194, 111, 0.68);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.085), transparent 24%),
+    radial-gradient(circle at 14% 0%, rgba(222, 181, 88, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 94%, rgba(28, 170, 134, 0.2), transparent 40%),
+    linear-gradient(145deg, rgba(14, 41, 37, 0.99), rgba(6, 12, 18, 0.995));
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.66),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #f4fbf8;
+  box-sizing: border-box;
+  transform: translate3d(0, 8px, 0) scale(0.985);
+  transition: transform 155ms ease-out;
+}
+
+.settings-overlay.is-visible .settings-modal {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.settings-title {
+  margin: 0;
+  color: #f2d48a;
+  font-size: clamp(17px, 2.2vw, 22px);
+  font-weight: 950;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.72);
+}
+
+.settings-close {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f4fbf8;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.settings-list {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px solid rgba(110, 224, 200, 0.22);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.settings-row-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.settings-row-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(242, 212, 138, 0.12);
+  border: 1px solid rgba(242, 212, 138, 0.28);
+  font-size: 16px;
+}
+
+.settings-row-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-row-label {
+  font-size: 14px;
+  font-weight: 850;
+  color: #f6fffb;
+  line-height: 1.15;
+}
+
+.settings-row-desc {
+  font-size: 11px;
+  color: rgba(226, 244, 238, 0.72);
+  line-height: 1.2;
+}
+
+.settings-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 32px;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.settings-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #e9f5f0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.settings-switch[aria-checked="true"] {
+  border-color: rgba(101, 255, 211, 0.8);
+  background: linear-gradient(135deg, #1b9b72, #0f6850);
+}
+
+.settings-switch[aria-checked="true"]::after {
+  transform: translate3d(24px, 0, 0);
+  background: #fff6cf;
+}
+
+.settings-segment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.settings-speed-btn {
+  min-width: 78px;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(235, 248, 243, 0.78);
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.settings-speed-btn.is-active {
+  border-color: rgba(242, 212, 138, 0.72);
+  background: linear-gradient(155deg, rgba(25, 118, 88, 0.96), rgba(9, 49, 40, 0.98));
+  color: #fff5c8;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.settings-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.settings-done {
+  width: 100%;
+  min-height: 40px;
+  border: 1.4px solid rgba(101, 255, 211, 0.68);
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(20, 106, 79, 0.96), rgba(6, 40, 33, 0.99));
+  color: #f8fff9;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (max-height: 420px) {
+  .settings-modal {
+    padding: 12px 15px 12px;
+    border-radius: 18px;
+  }
+
+  .settings-header {
+    margin-bottom: 9px;
+  }
+
+  .settings-title {
+    font-size: 16px;
+  }
+
+  .settings-close {
+    width: 31px;
+    height: 31px;
+    font-size: 20px;
+  }
+
+  .settings-list {
+    gap: 7px;
+  }
+
+  .settings-row {
+    padding: 7px 10px;
+    border-radius: 12px;
+  }
+
+  .settings-row-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .settings-row-label {
+    font-size: 13px;
+  }
+
+  .settings-row-desc {
+    font-size: 10px;
+  }
+
+  .settings-switch {
+    width: 50px;
+    height: 28px;
+  }
+
+  .settings-switch::after {
+    width: 20px;
+    height: 20px;
+  }
+
+  .settings-switch[aria-checked="true"]::after {
+    transform: translate3d(21px, 0, 0);
+  }
+
+  .settings-speed-btn {
+    min-width: 70px;
+    min-height: 26px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .settings-footer {
+    margin-top: 10px;
+  }
+
+  .settings-done {
+    min-height: 34px;
+    font-size: 13px;
+  }
+}
+
+/* Slightly snappier CSS trick-collect motion when Fast speed is active. */
+html[data-game-speed="fast"] .trick-collect-card,
+html[data-game-speed="fast"] .played-card {
+  animation-duration: 210ms !important;
+  transition-duration: 180ms !important;
+}

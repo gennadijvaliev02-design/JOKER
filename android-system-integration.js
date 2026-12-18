@@ -151,7 +151,7 @@
   }
 
   function haptic(type = "selection") {
-    if (!foreground) return false;
+    if (!foreground || window.JokerSettings?.isHapticsEnabled?.() === false) return false;
 
     const now = Date.now();
     if (now - lastHapticAt < HAPTIC_GAP_MS) return false;
@@ -197,7 +197,7 @@
 
     const previousPlaySound = playSound;
     const androidPlaySound = function androidLifecyclePlaySound(type, ...args) {
-      if (!foreground) return undefined;
+      if (!foreground || window.JokerSettings?.isSoundEnabled?.() === false) return undefined;
 
       const result = previousPlaySound.call(this, type, ...args);
       if (!window.jokerState?.autoPlay && (type === "trick" || type === "jokerCollect")) {
