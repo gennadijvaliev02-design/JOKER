@@ -1170,36 +1170,43 @@
     const expectedAfter = ctx.tricks + winProb;
     const neededAfter = Math.max(0, ctx.target - expectedAfter);
     const reserveGap = futureReserve - neededAfter;
+    const ownHand = state.hands[playerId] || [];
+    const hasOwnJoker = ownHand.some((c) => c.type === "joker");
+    const realZeroEmergency = ctx.zeroDanger && (
+      ctx.cardsLeft <= 3
+      || (ctx.cardsLeft <= 4 && futureReserve < 1.15)
+      || (!hasOwnJoker && futureReserve < 0.75)
+    );
 
     const urgency = ctx.mustTakeAll
       ? 3.4
-      : ctx.zeroDanger
-        ? (ctx.cardsLeft <= 3 || futureReserve < 1.1 ? 3.0 : 2.1)
-        : (ctx.needed >= remainingAfter ? 2.4 : 1.35);
+      : realZeroEmergency
+        ? (ctx.cardsLeft <= 2 ? 3.2 : 2.5)
+        : (ctx.needed >= remainingAfter ? 2.1 : 1.15);
 
     // Core win reward (scales smoothly with real multi-seat winProb!)
-    score += winProb * 310 * urgency;
-    score -= (1 - winProb) * 110 * Math.max(1, ctx.needed);
+    score += winProb * 285 * urgency;
+    score -= (1 - winProb) * 85 * Math.max(1, ctx.needed);
 
     // Catastrophic shortfall check: losing this trick makes bid mathematically impossible
     if (remainingAfter < ctx.needed) {
       score -= (1 - winProb) * (ctx.premium.onTrack ? 1200 : 880);
     }
 
-    // Zero-danger emergency (-200 penalty protection)
+    // Zero-danger emergency (-200 / -250 penalty protection)
     if (ctx.zeroDanger) {
       if (ctx.cardsLeft <= 2) {
         score += winProb * 620;
-      } else if (ctx.cardsLeft <= 3 || futureReserve < 1.0) {
-        score += winProb * 360;
+      } else if (ctx.cardsLeft <= 3 || (!hasOwnJoker && futureReserve < 0.85)) {
+        score += winProb * 340;
       }
     }
 
     // Future reserve health
     if (reserveGap < -0.25) {
       score -= 420 + Math.abs(reserveGap) * 140;
-    } else if (reserveGap < 0.55) {
-      score -= 80;
+    } else if (reserveGap < 0.45) {
+      score -= 65;
     } else {
       score += Math.min(85, reserveGap * 26);
     }
@@ -1213,22 +1220,52 @@
     score -= (1 - winProb) * (estimateRemainingCardSafety(card, memory) * 130 + power * 0.8);
 
     // Joker discipline when needing tricks:
+    // Keeping a Joker preserves a guaranteed trick AND late-game control/ducking!
+    // Never burn Jokers on Tricks 1–5 when remainingAfter >= needed and not in real emergency.
     if (isJoker) {
+      const trickHasBeatJoker = !isLead && (state.currentTrick || []).some((play) => {
+        return play?.card?.type === "joker" && (play.jokerMode === "beat" || play.jokerCommand === "high");
+      });
+
       if (isLead && action?.jokerCommand === "take") {
         // NEVER lead "take" Joker when we need tricks!
-        score -= 650;
+        score -= 750;
       } else if (!isLead && action?.jokerMode === "duck") {
-        // Ducking a Joker when we need tricks is almost always worse than dumping a small standard card
-        score -= 320;
+        // Ducking a Joker when we need tricks is worse than dumping a small standard card
+        score -= 420;
       } else {
-        // Playing Joker to win ("beat" or "high"): save Joker if non-Joker future winners are plentiful
-        const needJokerNow = ctx.mustTakeAll
-          || (ctx.zeroDanger && (ctx.cardsLeft <= 2 || futureReserve < 0.85))
-          || (remainingAfter < ctx.needed);
-        score += needJokerNow ? 85 : -175;
+        const mustSpendJokerNow = ctx.mustTakeAll
+          || remainingAfter < ctx.needed
+          || (ctx.zeroDanger && ctx.cardsLeft <= 2)
+          || (ctx.zeroDanger && ctx.cardsLeft <= 3 && futureReserve < 0.65);
+
+        if (mustSpendJokerNow) {
+          score += 110;
+        } else {
+          // Strong progressive conservation: save Jokers for mid/late tricks instead of Trick 1-4!
+          const earlyTax = ctx.cardsLeft >= 7
+            ? 680
+            : ctx.cardsLeft >= 5
+              ? 520
+              : ctx.cardsLeft === 4
+                ? 320
+                : 160;
+          score -= earlyTax;
+
+          // Never waste the 2nd Joker on top of the 1st Joker on early/mid tricks when you can keep the master Joker!
+          if (trickHasBeatJoker && ctx.cardsLeft >= 4) {
+            score -= 260;
+          }
+
+          // When leading a Joker early, slightly extra preference to keep it unless we want to pull trumps on Hard late-midgame.
+          if (isLead && ctx.cardsLeft >= 6) {
+            score -= 120;
+          }
+        }
+
         if (isLeadHighTrumpJoker) {
           // Prefer high-trump Joker over risky side-suit high Joker when trumps remain
-          score += memory.unseenTrumps > 0 ? 30 : 5;
+          score += memory.unseenTrumps > 0 ? 35 : 5;
         }
       }
     }

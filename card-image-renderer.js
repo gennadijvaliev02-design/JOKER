@@ -1,5 +1,7 @@
 (() => {
   const originalCreateCardElement = createCardElement;
+  const loadedCardSources = new Set();
+  const failedCardSources = new Set();
 
   function applySharedCardOptions(cardElement, options) {
     if (options.playable !== undefined) {
@@ -67,11 +69,39 @@
     cardElement.disabled = options.playable === false;
     applySharedCardOptions(cardElement, options);
 
+    const src = getCardImagePath(card);
     const altText = card.type === "joker" ? `${card.color === "red" ? "Красный" : "Чёрный"} джокер` : `${card.rank} ${card.symbol}`;
+
+    if (failedCardSources.has(src)) {
+      cardElement.innerHTML = createFallbackMarkup(card);
+      return cardElement;
+    }
+
+    const alreadyLoaded = loadedCardSources.has(src);
     cardElement.innerHTML = `
-      <img class="card-face" src="${getCardImagePath(card)}" alt="${altText}" draggable="false" onerror="this.remove()" />
+      <img class="card-face${alreadyLoaded ? " is-loaded" : ""}" src="${src}" alt="${altText}" draggable="false" />
       ${createFallbackMarkup(card)}
     `;
+
+    const img = cardElement.querySelector(".card-face");
+    if (img) {
+      if (img.complete && img.naturalWidth > 0) {
+        loadedCardSources.add(src);
+        img.classList.add("is-loaded");
+      } else if (img.complete && img.naturalWidth === 0) {
+        failedCardSources.add(src);
+        img.remove();
+      } else {
+        img.addEventListener("load", () => {
+          loadedCardSources.add(src);
+          img.classList.add("is-loaded");
+        }, { once: true });
+        img.addEventListener("error", () => {
+          failedCardSources.add(src);
+          img.remove();
+        }, { once: true });
+      }
+    }
 
     return cardElement;
   };

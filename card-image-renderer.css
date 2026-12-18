@@ -12,18 +12,25 @@
   display: block;
   object-fit: contain;
   border-radius: 6px;
+  background: #fff;
+  opacity: 0;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-.card-face + .card-fallback {
+.card-face.is-loaded {
+  opacity: 1;
+}
+
+.card-face.is-loaded + .card-fallback {
   display: none;
 }
 
 .card-fallback {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: grid;
   place-items: center;
   padding: 6px;
