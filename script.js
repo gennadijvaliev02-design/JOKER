@@ -6,7 +6,7 @@ const SUITS = [
 ];
 
 const RANKS = ["6", "7", "8", "9", "10", "J", "Q", "K", "A"];
-const BOT_NAMES = ["Клод", "GPT", "Qwen"];
+const BOT_NAMES = ["Бэтмен", "Джокер", "Харли"];
 const FIXED_TRUMP_BY_GAME = ["hearts", "clubs", "diamonds", "spades"];
 const SUIT_SORT_WEIGHT = {
   diamonds: 0,

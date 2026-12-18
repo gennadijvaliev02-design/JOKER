@@ -428,25 +428,62 @@
 
   function revealBottomPreview() {
     const nodesById = new Map(humanNodes().map((node) => [node.dataset.card, node]));
-    stageCards.bottom.forEach((record) => {
+    const count = stageCards.bottom.length;
+    if (!count) return;
+
+    tableRect = elements.table.getBoundingClientRect();
+    const compact = tableRect.height <= 430;
+    const previewScale = compact ? 1.28 : 1.38;
+    const stepX = Math.round(cardWidth * previewScale + (compact ? 10 : 14));
+    const centerX = tableRect.width * 0.5;
+    const centerY = tableRect.height * (compact ? 0.825 : 0.835);
+
+    stageCards.bottom.forEach((record, index) => {
       if (!record.cardId || record.faceUp) return;
       const actual = nodesById.get(record.cardId);
       if (!actual) return;
+
+      const spread = index - (count - 1) / 2;
+      const x = centerX - cardWidth / 2 + spread * stepX;
+      const y = centerY - cardHeight / 2 + Math.abs(spread) * 3;
+      const rotation = spread * 4;
+      const fanCss = `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg) scale(${previewScale})`;
+      const startCss = record.node.style.transform || fanCss;
+
       record.faceUp = true;
       record.node.innerHTML = actual.innerHTML;
-      record.node.classList.add("card", "is-preview-face");
+      record.node.classList.add("card", "card-image", "is-preview-face");
       if (actual.classList.contains("red")) record.node.classList.add("red");
       if (actual.classList.contains("black")) record.node.classList.add("black");
       if (actual.classList.contains("joker-card")) record.node.classList.add("joker-card");
       clearBack(record.node);
+
+      const previewImg = record.node.querySelector(".card-face");
+      if (previewImg) {
+        if (previewImg.complete && previewImg.naturalWidth > 0) {
+          previewImg.classList.add("is-loaded");
+        } else if (previewImg.complete && previewImg.naturalWidth === 0) {
+          previewImg.remove();
+        } else {
+          previewImg.addEventListener("load", () => previewImg.classList.add("is-loaded"), { once: true });
+          previewImg.addEventListener("error", () => previewImg.remove(), { once: true });
+        }
+      }
+
+      record.node.style.transform = fanCss;
+      record.node.style.zIndex = String(10 + index);
       const animation = record.node.animate([
-        { transform: `${record.node.style.transform} rotateY(90deg)`, opacity: 0.72 },
-        { transform: record.node.style.transform, opacity: 1 },
+        { transform: `${startCss} rotateY(90deg)`, opacity: 0.72 },
+        { transform: fanCss, opacity: 1 },
       ], {
         duration: safeDelay(PREVIEW_FLIP_DURATION),
         easing: "cubic-bezier(.2,.72,.22,1)",
       });
-      trackAnimation(animation);
+      trackAnimation(animation, () => {
+        if (!record.node?.isConnected) return;
+        record.node.style.transform = fanCss;
+        record.node.style.opacity = "1";
+      });
     });
   }
 

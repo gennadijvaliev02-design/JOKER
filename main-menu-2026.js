@@ -163,6 +163,32 @@
     setLanguage,
   };
 
+  // Persist custom player name while defaulting cleanly to "Игрок".
+  const playerNameInput = document.getElementById("player-name");
+  const PLAYER_NAME_KEY = "joker-player-name-v1";
+  if (playerNameInput) {
+    try {
+      const savedName = window.localStorage.getItem(PLAYER_NAME_KEY);
+      if (savedName && savedName.trim() && savedName.trim() !== "Кодекс") {
+        playerNameInput.value = savedName.trim().slice(0, 14);
+      } else if (!playerNameInput.value.trim() || playerNameInput.value.trim() === "Кодекс") {
+        playerNameInput.value = "Игрок";
+      }
+    } catch {
+      // Ignore storage errors; default value stays "Игрок".
+    }
+
+    playerNameInput.addEventListener("input", () => {
+      try {
+        const cleaned = playerNameInput.value.trim().slice(0, 14);
+        if (cleaned) window.localStorage.setItem(PLAYER_NAME_KEY, cleaned);
+        else window.localStorage.removeItem(PLAYER_NAME_KEY);
+      } catch {
+        // Ignore storage errors.
+      }
+    });
+  }
+
   applyLanguage(readLanguage());
 })();
 

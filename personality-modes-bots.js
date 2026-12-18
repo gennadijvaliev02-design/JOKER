@@ -6,21 +6,21 @@
 
   const PERSONALITIES = {
     "bot-1": {
-      name: "Клод",
+      name: "Бэтмен",
       style: "cautious",
       jokerAggression: 0.18,
       trumpAceJokerBeatChance: 0.18,
       saveJokerBias: 0.82,
     },
     "bot-2": {
-      name: "GPT",
+      name: "Джокер",
       style: "balanced",
       jokerAggression: 0.46,
       trumpAceJokerBeatChance: 0.42,
       saveJokerBias: 0.48,
     },
     "bot-3": {
-      name: "Qwen",
+      name: "Харли",
       style: "aggressive",
       jokerAggression: 0.76,
       trumpAceJokerBeatChance: 0.7,

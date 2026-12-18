@@ -4,19 +4,19 @@
 
   const PERSONALITY = {
     "bot-1": {
-      name: "Клод",
+      name: "Бэтмен",
       bidShift: -0.45,
       savePower: true,
       panicSafety: true,
     },
     "bot-2": {
-      name: "GPT",
+      name: "Джокер",
       bidShift: 0,
       savePower: true,
       panicSafety: true,
     },
     "bot-3": {
-      name: "Qwen",
+      name: "Харли",
       bidShift: 0.35,
       savePower: false,
       panicSafety: true,

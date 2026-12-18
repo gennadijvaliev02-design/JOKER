@@ -51,7 +51,7 @@
   const originalBuildPlayers = buildPlayers;
 
   function shuffleBotNames() {
-    const names = ["Клод", "GPT", "Qwen"];
+    const names = ["Бэтмен", "Джокер", "Харли"];
 
     for (let index = names.length - 1; index > 0; index -= 1) {
       const swapIndex = Math.floor(Math.random() * (index + 1));

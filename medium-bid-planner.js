@@ -11,15 +11,15 @@
 
   function getPersonality(playerId) {
     if (playerId === "bot-1") {
-      return { name: "Клод", risk: -0.32 };
+      return { name: "Бэтмен", risk: -0.32 };
     }
 
     if (playerId === "bot-2") {
-      return { name: "GPT", risk: 0.02 };
+      return { name: "Джокер", risk: 0.02 };
     }
 
     if (playerId === "bot-3") {
-      return { name: "Qwen", risk: 0.28 };
+      return { name: "Харли", risk: 0.28 };
     }
 
     return { name: "Bot", risk: 0 };

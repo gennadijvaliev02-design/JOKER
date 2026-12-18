@@ -4,7 +4,7 @@
 
   const personalities = {
     "bot-1": {
-      name: "Клод",
+      name: "Бэтмен",
       bidShift: -0.35,
       bidNoise: 0.55,
       greedChance: 0.08,
@@ -14,7 +14,7 @@
       spoilerChance: 0.14,
     },
     "bot-2": {
-      name: "GPT",
+      name: "Джокер",
       bidShift: 0.35,
       bidNoise: 0.65,
       greedChance: 0.28,
@@ -24,7 +24,7 @@
       spoilerChance: 0.27,
     },
     "bot-3": {
-      name: "Qwen",
+      name: "Харли",
       bidShift: 0,
       bidNoise: 0.35,
       greedChance: 0.08,
