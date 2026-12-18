@@ -276,6 +276,14 @@
         });
       }
     }
+
+    window.dispatchEvent(new CustomEvent("joker-game-scored", {
+      detail: {
+        pulka: state.currentPulka,
+        game: state.currentGame,
+        row: gameRow,
+      },
+    }));
   };
 
   applyPulkaBonuses = function applyPulkaBonusesFromProfile(pulkaOffset) {

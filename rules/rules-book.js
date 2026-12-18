@@ -83,10 +83,10 @@
   style.textContent = `
     .rules-card[hidden] { display: none !important; }
     .rules-card.rules-book-card {
-      left: clamp(10px, 3vw, 34px) !important;
-      right: clamp(10px, 3vw, 34px) !important;
-      bottom: clamp(10px, 3vw, 28px) !important;
-      max-height: min(390px, 72vh) !important;
+      left: max(clamp(10px, 3vw, 34px), env(safe-area-inset-left, 0px)) !important;
+      right: max(clamp(10px, 3vw, 34px), env(safe-area-inset-right, 0px)) !important;
+      bottom: max(clamp(10px, 3vw, 28px), env(safe-area-inset-bottom, 0px)) !important;
+      max-height: min(390px, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 20px)) !important;
       padding: 0 !important;
       overflow: hidden !important;
       border: 1px solid rgba(255, 232, 137, 0.34) !important;
@@ -94,25 +94,26 @@
       background:
         radial-gradient(circle at 12% 0%, rgba(255, 220, 100, 0.13), transparent 34%),
         radial-gradient(circle at 92% 100%, rgba(40, 255, 177, 0.10), transparent 38%),
-        linear-gradient(145deg, rgba(4, 26, 29, 0.97), rgba(3, 10, 17, 0.97)) !important;
+        linear-gradient(145deg, rgba(4, 26, 29, 0.985), rgba(3, 10, 17, 0.99)) !important;
       box-shadow:
         0 28px 70px rgba(0, 0, 0, 0.62),
         inset 0 1px 0 rgba(255, 255, 255, 0.12),
         0 0 0 1px rgba(50, 255, 187, 0.06) !important;
-      backdrop-filter: blur(20px) saturate(1.2);
-      -webkit-backdrop-filter: blur(20px) saturate(1.2);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     .rules-book {
       --rules-accent: #63ffb1;
       --rules-accent-soft: rgba(99, 255, 177, 0.16);
       position: relative;
-      min-height: 270px;
+      min-height: 0;
       display: grid;
       align-items: center;
-      padding: 24px clamp(56px, 8vw, 88px) 34px;
+      padding: 20px clamp(52px, 8vw, 88px) 28px;
       color: rgba(255, 255, 255, 0.9);
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
 
     .rules-book[data-page="aggression"] {

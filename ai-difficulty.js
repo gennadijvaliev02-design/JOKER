@@ -1,5 +1,5 @@
 (() => {
-  const ALLOWED_DIFFICULTIES = new Set(["easy", "medium"]);
+  const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard"]);
   const STORAGE_KEY = "joker-ai-difficulty";
 
   function readDifficultyFromUrl() {
@@ -44,8 +44,14 @@
   window.getAiDifficulty = function getAiDifficulty() {
     return window.JOKER_AI_DIFFICULTY || "easy";
   };
+  window.setAiDifficulty = function setAiDifficulty(value) {
+    const normalized = normalizeDifficulty(value);
+    window.JOKER_AI_DIFFICULTY = normalized;
+    saveDifficulty(normalized);
+    return normalized;
+  };
   window.isAiDifficultyAtLeast = function isAiDifficultyAtLeast(level) {
-    const order = ["easy", "medium"];
+    const order = ["easy", "medium", "hard"];
     return order.indexOf(window.getAiDifficulty()) >= order.indexOf(level);
   };
 })();

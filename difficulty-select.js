@@ -61,6 +61,11 @@
   }
 
   function setDifficulty(value) {
+    if (typeof window.setAiDifficulty === "function") {
+      window.setAiDifficulty(value);
+      return;
+    }
+
     window.JOKER_AI_DIFFICULTY = value;
 
     try {
@@ -91,6 +96,13 @@
             <span class="difficulty-desc" data-difficulty-medium-desc>Умнее, агрессивнее, считают козыри.</span>
           </span>
         </button>
+        <button class="difficulty-option is-hard" type="button" data-ai-difficulty-choice="hard">
+          <span class="difficulty-icon" aria-hidden="true">⚡</span>
+          <span class="difficulty-copy">
+            <span class="difficulty-name" data-difficulty-hard-name>Сложные боты</span>
+            <span class="difficulty-desc" data-difficulty-hard-desc>Считают колоду, ренонсы, премии и эндшпиль.</span>
+          </span>
+        </button>
       </div>
       <div class="difficulty-separator" aria-hidden="true"></div>
       <button class="difficulty-back" type="button" data-difficulty-back>← Назад</button>
@@ -107,6 +119,8 @@
   const easyDesc = overlay.querySelector("[data-difficulty-easy-desc]");
   const mediumName = overlay.querySelector("[data-difficulty-medium-name]");
   const mediumDesc = overlay.querySelector("[data-difficulty-medium-desc]");
+  const hardName = overlay.querySelector("[data-difficulty-hard-name]");
+  const hardDesc = overlay.querySelector("[data-difficulty-hard-desc]");
 
   function getTexts() {
     return window.JokerI18n?.getTexts?.() || {
@@ -115,6 +129,8 @@
       easyDesc: "Спокойная игра для новичков.",
       mediumName: "Средние боты",
       mediumDesc: "Умнее, агрессивнее, считают козыри.",
+      hardName: "Сложные боты",
+      hardDesc: "Считают колоду, ренонсы, премии и эндшпиль.",
       back: "← Назад",
       play: "▶ Играть с ботами",
     };
@@ -130,6 +146,8 @@
     easyDesc.textContent = t.easyDesc;
     mediumName.textContent = t.mediumName;
     mediumDesc.textContent = t.mediumDesc;
+    if (hardName) hardName.textContent = t.hardName || "Сложные боты";
+    if (hardDesc) hardDesc.textContent = t.hardDesc || "Считают колоду, ренонсы, премии и эндшпиль.";
     backButton.textContent = t.back;
     startButton.textContent = t.play;
     renderedLanguage = language;

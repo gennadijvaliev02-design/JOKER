@@ -116,6 +116,14 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
+.difficulty-option.is-hard {
+  border-color: rgba(255, 96, 112, 0.86);
+  box-shadow:
+    0 0 0 1px rgba(255, 96, 112, 0.2),
+    0 0 30px rgba(255, 68, 92, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
 .difficulty-option.is-selected {
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.035)),
@@ -144,6 +152,11 @@
 .difficulty-option.is-medium .difficulty-icon,
 .difficulty-option.is-medium .difficulty-name {
   color: #ffe14b;
+}
+
+.difficulty-option.is-hard .difficulty-icon,
+.difficulty-option.is-hard .difficulty-name {
+  color: #ff7a88;
 }
 
 .difficulty-copy {

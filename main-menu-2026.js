@@ -36,6 +36,8 @@
       easyDesc: "Спокойная игра для новичков.",
       mediumName: "Средние боты",
       mediumDesc: "Умнее, агрессивнее, считают козыри.",
+      hardName: "Сложные боты",
+      hardDesc: "Считают колоду, ренонсы, премии и эндшпиль.",
       back: "← Назад",
     },
     en: {
@@ -64,6 +66,8 @@
       easyDesc: "Calm gameplay for beginners.",
       mediumName: "Medium bots",
       mediumDesc: "Smarter, sharper, and counting trumps.",
+      hardName: "Hard bots",
+      hardDesc: "Card counting, voids, premiums & endgame.",
       back: "← Back",
     },
   };

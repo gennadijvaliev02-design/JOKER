@@ -36,6 +36,7 @@ ET.register_namespace("android", ANDROID_NS)
 
 MAIN_ACTIVITY = r'''package com.valievcompany.joker;
 
+import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
@@ -65,6 +66,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        enforceLandscapeOrientation();
         configureWindow();
         configureWebView();
         installBackGuard();
@@ -75,6 +77,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        enforceLandscapeOrientation();
         configureWebView();
         applyKeepScreenOn(keepScreenOnRequested);
         dispatchNativeLifecycle("foreground");
@@ -116,6 +119,16 @@ public class MainActivity extends BridgeActivity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         hideSystemUI();
+    }
+
+    private void enforceLandscapeOrientation() {
+        try {
+            if (getRequestedOrientation() != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            }
+        } catch (RuntimeException ignored) {
+            // Some OEM multi-window modes restrict programmatic orientation changes.
+        }
     }
 
     private void configureWindow() {
@@ -438,6 +451,7 @@ def self_test() -> None:
 
         java = tracked[2].read_text(encoding="utf-8")
         for marker in (
+            "SCREEN_ORIENTATION_SENSOR_LANDSCAPE",
             "getOnBackPressedDispatcher()",
             "joker-android-back",
             "window.jokerState&&window.jokerState.started",

@@ -99,9 +99,56 @@
     };
   }
 
+  function getActiveRulesId() {
+    return window.JokerRules?.activeId || "aggression";
+  }
+
+  function getRuleProfile(rulesId = getActiveRulesId()) {
+    return window.JokerRules?.getProfile?.(rulesId) || window.JokerRules?.active || null;
+  }
+
+  function getExpectedPulkas(rulesId = getActiveRulesId()) {
+    const profile = getRuleProfile(rulesId);
+    if (Array.isArray(profile?.pulkas) && profile.pulkas.length) {
+      return profile.pulkas;
+    }
+    return [
+      { id: 1, games: 4, handSizes: [9, 9, 9, 9] },
+      { id: 2, games: 4, handSizes: [9, 9, 9, 9] },
+      { id: 3, games: 4, handSizes: [9, 9, 9, 9] },
+      { id: 4, games: 4, handSizes: [9, 9, 9, 9] },
+      { id: 5, games: 4, handSizes: [9, 9, 9, 9] },
+    ];
+  }
+
+  function getExpectedScoreRowCount(rulesId = getActiveRulesId()) {
+    return getExpectedPulkas(rulesId).reduce((sum, pulka) => {
+      const games = pulka.games || pulka.handSizes?.length || 4;
+      return sum + games + 1;
+    }, 0);
+  }
+
+  function getExpectedGamesInPulka(pulkaNumber, rulesId = getActiveRulesId()) {
+    const pulka = getExpectedPulkas(rulesId).find((item) => item.id === pulkaNumber);
+    return pulka ? (pulka.games || pulka.handSizes?.length || 4) : 4;
+  }
+
+  function getExpectedHandSize(pulkaNumber, gameNumber, rulesId = getActiveRulesId()) {
+    const pulka = getExpectedPulkas(rulesId).find((item) => item.id === pulkaNumber);
+    const size = pulka?.handSizes?.[gameNumber - 1];
+    return Number.isInteger(size) ? size : 9;
+  }
+
   function getCurrentGameRow(gameState = state) {
+    if (!Array.isArray(gameState.scoreRows)) return null;
+    const byKey = gameState.scoreRows.find((row) => {
+      return row?.type === "game"
+        && row.pulka === gameState.currentPulka
+        && row.game === gameState.currentGame;
+    });
+    if (byKey) return byKey;
     const offset = (gameState.currentPulka - 1) * 5 + gameState.currentGame - 1;
-    return gameState.scoreRows?.[offset] || null;
+    return gameState.scoreRows[offset] || null;
   }
 
   function isCurrentGameAlreadyScored(gameState = state) {
@@ -129,11 +176,12 @@
     return PLAYER_IDS.some((playerId) => gameState.hands?.[playerId]?.length > 0);
   }
 
-  function areHandsCompleteForPhase(gameState) {
+  function areHandsCompleteForPhase(gameState, rulesId = getActiveRulesId()) {
     const sizes = PLAYER_IDS.map((playerId) => gameState.hands?.[playerId]?.length);
     if (sizes.some((size) => !Number.isInteger(size))) return false;
-    if (gameState.phase === "trump-select") return sizes.every((size) => size === 3);
-    if (gameState.phase === "bidding") return sizes.every((size) => size === 9);
+    const expectedHandSize = getExpectedHandSize(gameState.currentPulka, gameState.currentGame, rulesId);
+    if (gameState.phase === "trump-select") return sizes.every((size) => size === Math.min(3, expectedHandSize));
+    if (gameState.phase === "bidding") return sizes.every((size) => size === expectedHandSize);
     return true;
   }
 
@@ -151,27 +199,33 @@
     return "none";
   }
 
-  function isSafeGameState(gameState) {
+  function isSafeGameState(gameState, rulesId = getActiveRulesId()) {
+    const pulkas = getExpectedPulkas(rulesId);
+    const maxPulka = pulkas.length;
+    const maxGame = getExpectedGamesInPulka(gameState.currentPulka, rulesId);
+    const expectedHandSize = getExpectedHandSize(gameState.currentPulka, gameState.currentGame, rulesId);
+    const expectedRows = getExpectedScoreRowCount(rulesId);
+
     if (
       !gameState.started
       || !RECOVERABLE_PHASES.has(gameState.phase)
       || !arePlayersValid(gameState.players)
-      || !gameState.players.every(validatePlayer)
+      || !gameState.players.every((player) => validatePlayer(player, expectedHandSize))
       || !Array.isArray(gameState.scoreRows)
-      || gameState.scoreRows.length !== 25
+      || gameState.scoreRows.length !== expectedRows
       || !Number.isInteger(gameState.currentPulka)
       || gameState.currentPulka < 1
-      || gameState.currentPulka > 5
+      || gameState.currentPulka > maxPulka
       || !Number.isInteger(gameState.currentGame)
       || gameState.currentGame < 1
-      || gameState.currentGame > 4
+      || gameState.currentGame > maxGame
       || !Number.isInteger(gameState.trickNumber)
       || gameState.trickNumber < 1
-      || gameState.trickNumber > 10
+      || gameState.trickNumber > expectedHandSize + 1
       || !PLAYER_ID_SET.has(gameState.leadPlayerId)
       || !Array.isArray(gameState.currentTrick)
       || gameState.currentTrick.length > gameState.players.length
-      || !areHandsCompleteForPhase(gameState)
+      || !areHandsCompleteForPhase(gameState, rulesId)
     ) {
       return false;
     }
@@ -243,6 +297,8 @@
       schema: SCHEMA_VERSION,
       savedAt: Date.now(),
       reason,
+      rulesId: getActiveRulesId(),
+      difficulty: typeof window.getAiDifficulty === "function" ? window.getAiDifficulty() : "easy",
       recovery: getRecoveryAction(state),
       state: {
         players,
@@ -303,18 +359,18 @@
     }
   }
 
-  function validatePlayer(player) {
+  function validatePlayer(player, maxHandSize = 9) {
     return PLAYER_ID_SET.has(player?.id)
       && typeof player.seat === "string"
       && typeof player.name === "string"
       && Number.isInteger(player.order)
       && Number.isInteger(player.tricks)
       && player.tricks >= 0
-      && player.tricks <= 9
+      && player.tricks <= maxHandSize
       && Number.isInteger(player.jokersPlayed)
       && player.jokersPlayed >= 0
       && player.jokersPlayed <= 2
-      && (player.bid === null || player.bid === "pass" || (Number.isInteger(player.bid) && player.bid >= 1 && player.bid <= 9));
+      && (player.bid === null || player.bid === "pass" || (Number.isInteger(player.bid) && player.bid >= 1 && player.bid <= maxHandSize));
   }
 
   function rehydratePlay(serializedPlay, playersById, cardsById) {
@@ -347,6 +403,15 @@
 
     try {
       const snapshot = JSON.parse(raw);
+      const snapshotRulesId = typeof snapshot?.rulesId === "string" && getRuleProfile(snapshot.rulesId)
+        ? snapshot.rulesId
+        : "aggression";
+      const expectedRows = getExpectedScoreRowCount(snapshotRulesId);
+      const expectedHandSize = getExpectedHandSize(
+        snapshot.state?.currentPulka,
+        snapshot.state?.currentGame,
+        snapshotRulesId,
+      );
       if (
         snapshot?.schema !== SCHEMA_VERSION
         || !Number.isFinite(snapshot.savedAt)
@@ -354,9 +419,9 @@
         || Date.now() - snapshot.savedAt > MAX_SNAPSHOT_AGE_MS
         || !RECOVERABLE_PHASES.has(snapshot.state?.phase)
         || !arePlayersValid(snapshot.state?.players)
-        || !snapshot.state.players.every(validatePlayer)
+        || !snapshot.state.players.every((player) => validatePlayer(player, expectedHandSize))
         || !Array.isArray(snapshot.state.scoreRows)
-        || snapshot.state.scoreRows.length !== 25
+        || snapshot.state.scoreRows.length !== expectedRows
         || !Array.isArray(snapshot.state.currentTrick)
         || snapshot.state.currentTrick.length > PLAYER_IDS.length
         || !Array.isArray(snapshot.state.playedCards)
@@ -417,13 +482,14 @@
         devTarget: null,
       };
 
-      if (!isSafeGameState(restoredState)) {
+      if (!isSafeGameState(restoredState, snapshotRulesId)) {
         throw new Error("Saved state is not a recoverable checkpoint");
       }
 
       lastSerializedSnapshot = raw;
       return {
         ...snapshot,
+        rulesId: snapshotRulesId,
         recovery: getRecoveryAction(restoredState),
         state: restoredState,
       };
@@ -471,6 +537,14 @@
     const runtimeTimeoutIds = state.timeoutIds instanceof Set ? state.timeoutIds : new Set();
 
     restoring = true;
+    if (snapshot.rulesId && window.JokerRules?.activeId !== snapshot.rulesId) {
+      window.JokerRules?.selectProfile?.(snapshot.rulesId);
+    }
+    if (typeof snapshot.difficulty === "string" && typeof window.setAiDifficulty === "function") {
+      window.setAiDifficulty(snapshot.difficulty);
+    } else if (typeof snapshot.difficulty === "string") {
+      window.JOKER_AI_DIFFICULTY = snapshot.difficulty;
+    }
     cancelTransientVisuals();
     runtimeTimeoutIds.clear();
 
