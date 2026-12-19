@@ -270,6 +270,7 @@ function startGame() {
   state.devTarget = getDevTargetFromUrl();
   state.players = buildPlayers(playerName);
   elements.startScreen.classList.add("is-hidden");
+  window.JokerYandex?.syncGameplay?.();
   startAceDeal();
 }
 
@@ -2436,6 +2437,7 @@ function clearEmotionState() {
 function goToMainMenu() {
   resetGameState();
   elements.startScreen.classList.remove("is-hidden");
+  window.JokerYandex?.syncGameplay?.();
 }
 
 function restartMatch() {
@@ -2452,6 +2454,7 @@ function showExitDialog() {
   elements.gameDialogActions.replaceChildren(
     createDialogButton("Продолжить", "primary", () => {
       elements.gameDialog.hidden = true;
+      window.JokerYandex?.syncGameplay?.();
     }),
     createDialogButton("⚙ Настройки", "", () => {
       elements.gameDialog.hidden = true;
@@ -2460,6 +2463,7 @@ function showExitDialog() {
     createDialogButton("В меню", "", goToMainMenu),
   );
   elements.gameDialog.hidden = false;
+  window.JokerYandex?.syncGameplay?.();
 }
 
 function showEndGameDialog(winner) {
@@ -2469,6 +2473,7 @@ function showEndGameDialog(winner) {
     createDialogButton("Главное меню", "", goToMainMenu),
   );
   elements.gameDialog.hidden = false;
+  window.JokerYandex?.syncGameplay?.();
 }
 
 function createDialogButton(text, variant, onClick) {
@@ -2798,7 +2803,7 @@ function resumeAudio() {
 }
 
 function playSound(type) {
-  if (state.autoPlay || window.JokerSettings?.isSoundEnabled?.() === false) {
+  if (state.autoPlay || window.__JOKER_YANDEX_MUTED__ || window.JokerSettings?.isSoundEnabled?.() === false) {
     return;
   }
 

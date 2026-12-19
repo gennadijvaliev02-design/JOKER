@@ -1,0 +1,33 @@
+/* Yandex Games web & iframe moderation polish (only active on Yandex Games build). */
+
+html.is-yandex-games,
+body.is-yandex-games {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.is-yandex-games input,
+body.is-yandex-games textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Yandex moderation rejects non-functional "coming soon" buttons. */
+body.is-yandex-games #online-button {
+  display: none !important;
+}
+
+/* Keep the desktop & mobile landscape iframe cleanly framed without scrollbars. */
+body.is-yandex-games .phone-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}

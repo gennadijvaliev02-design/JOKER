@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import tempfile
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -56,6 +57,12 @@ MONOCHROME_ICON = '''<?xml version="1.0" encoding="utf-8"?>
 </vector>
 '''
 
+LEGACY_BITMAP_ICON = '''<?xml version="1.0" encoding="utf-8"?>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/joker_launcher_legacy"
+    android:gravity="fill" />
+'''
+
 ADAPTIVE_ICON = '''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/joker_launcher_background" />
@@ -73,7 +80,7 @@ ADAPTIVE_ICON_V33 = '''<?xml version="1.0" encoding="utf-8"?>
 
 COLORS_XML = '''<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="joker_launcher_background">#03110F</color>
+    <color name="joker_launcher_background">#090F0E</color>
 </resources>
 '''
 
@@ -210,17 +217,31 @@ def configure_gradle(root: Path, config: dict) -> None:
 
 def configure_launcher_icons(root: Path) -> None:
     res = root / "android/app/src/main/res"
+    fg_png = root / "icons/android-foreground-432.png"
+    legacy_png = root / "icons/icon-192.png"
+    use_png_art = fg_png.is_file() and legacy_png.is_file()
+
     files = {
         "values/joker_release_colors.xml": COLORS_XML,
-        "drawable/joker_launcher_foreground.xml": FOREGROUND_ICON,
         "drawable/joker_launcher_monochrome.xml": MONOCHROME_ICON,
-        "mipmap-anydpi/ic_launcher.xml": LEGACY_ICON,
-        "mipmap-anydpi/ic_launcher_round.xml": LEGACY_ICON,
+        "mipmap-anydpi/ic_launcher.xml": LEGACY_BITMAP_ICON if use_png_art else LEGACY_ICON,
+        "mipmap-anydpi/ic_launcher_round.xml": LEGACY_BITMAP_ICON if use_png_art else LEGACY_ICON,
         "mipmap-anydpi-v26/ic_launcher.xml": ADAPTIVE_ICON,
         "mipmap-anydpi-v26/ic_launcher_round.xml": ADAPTIVE_ICON,
         "mipmap-anydpi-v33/ic_launcher.xml": ADAPTIVE_ICON_V33,
         "mipmap-anydpi-v33/ic_launcher_round.xml": ADAPTIVE_ICON_V33,
     }
+    if use_png_art:
+        stale_vector_fg = res / "drawable/joker_launcher_foreground.xml"
+        if stale_vector_fg.exists():
+            stale_vector_fg.unlink()
+        nodpi_dir = res / "drawable-nodpi"
+        nodpi_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fg_png, nodpi_dir / "joker_launcher_foreground.png")
+        shutil.copy2(legacy_png, nodpi_dir / "joker_launcher_legacy.png")
+    else:
+        files["drawable/joker_launcher_foreground.xml"] = FOREGROUND_ICON
+
     for relative, content in files.items():
         path = res / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -297,6 +318,9 @@ def write_fixture(root: Path) -> None:
         encoding="utf-8",
     )
     (root / "android/variables.gradle").write_text("ext { targetSdkVersion = 36 }\n", encoding="utf-8")
+    (root / "icons").mkdir(parents=True, exist_ok=True)
+    (root / "icons/android-foreground-432.png").write_bytes(b"\x89PNG\r\n\x1a\nforeground")
+    (root / "icons/icon-192.png").write_bytes(b"\x89PNG\r\n\x1a\nlegacy")
     (root / "android/app/src/main/java/com/valievcompany/joker/MainActivity.java").write_text(
         '''package com.valievcompany.joker;\nimport android.webkit.WebView;\npublic class MainActivity {\n    void configureWebView() {\n        WebView webView = getBridge().getWebView();\n        webView.setBackgroundColor(APP_BACKGROUND);\n    }\n    Bridge getBridge(){return null;}\n    static class Bridge { WebView getWebView(){return null;} }\n}\n''',
         encoding="utf-8",
@@ -323,11 +347,13 @@ def assert_fixture(root: Path) -> None:
         "mipmap-anydpi/ic_launcher.xml",
         "mipmap-anydpi-v26/ic_launcher.xml",
         "mipmap-anydpi-v33/ic_launcher.xml",
-        "drawable/joker_launcher_foreground.xml",
+        "drawable-nodpi/joker_launcher_foreground.png",
+        "drawable-nodpi/joker_launcher_legacy.png",
         "drawable/joker_launcher_monochrome.xml",
     ]
     for relative in expected:
         assert (root / "android/app/src/main/res" / relative).is_file(), relative
+    assert not (root / "android/app/src/main/res/drawable/joker_launcher_foreground.xml").exists()
 
 
 def self_test() -> None:

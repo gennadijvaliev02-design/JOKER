@@ -242,6 +242,7 @@
     modalOverlay.hidden = false;
     modalOverlay.setAttribute("aria-hidden", "false");
     window.JokerMenuOverlayState?.setOpen?.("settings", true);
+    window.JokerYandex?.syncGameplay?.();
     requestAnimationFrame(() => modalOverlay.classList.add("is-visible"));
   }
 
@@ -254,6 +255,7 @@
       overlay.hidden = true;
       overlay.setAttribute("aria-hidden", "true");
       window.JokerMenuOverlayState?.setOpen?.("settings", false);
+      window.JokerYandex?.syncGameplay?.();
     };
     if (immediate) {
       finish();

@@ -152,7 +152,7 @@
 
   const originalPlaySound = playSound;
   playSound = function polishedPlaySound(type) {
-    if (state.autoPlay || MUTED_SOUND_TYPES.has(type) || window.JokerSettings?.isSoundEnabled?.() === false) return;
+    if (state.autoPlay || MUTED_SOUND_TYPES.has(type) || window.__JOKER_YANDEX_MUTED__ || window.JokerSettings?.isSoundEnabled?.() === false) return;
 
     const ctx = getContext();
     if (!ctx) return originalPlaySound?.(type);

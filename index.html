@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Joker Table</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
     <link rel="stylesheet" href="styles.css?v=22" />
     <link rel="stylesheet" href="joker-announcement.css?v=1" />
     <link rel="stylesheet" href="center-cards-polish.css?v=1" />
@@ -27,6 +30,7 @@
     <link rel="stylesheet" href="last-trick-viewer.css?v=1" />
     <link rel="stylesheet" href="game-emotions.css?v=2" />
     <link rel="stylesheet" href="web-table-polish.css?v=4" />
+    <link rel="stylesheet" href="yandex-games-polish.css?v=1" />
     <style>.rules-book-region { display: none !important; }</style>
   </head>
   <body>
@@ -35,7 +39,7 @@
         <div class="start-panel">
           <div class="menu-hero">
             <div class="menu-kicker">2026 · Premium Card Table</div>
-            <div class="start-logo" aria-hidden="true">🃏</div>
+            <div class="start-logo" aria-hidden="true"><img class="start-logo-img" src="icons/icon-192.png" alt="" width="82" height="82" /></div>
             <h1>Joker</h1>
             <div class="brand-line">by Valiev Company</div>
             <p class="menu-subtitle">Современный карточный стол с честными ботами, живыми анимациями и лучшими правилами.</p>
@@ -56,7 +60,7 @@
             <button class="ghost-action" id="rules-toggle" type="button">📖 Правила</button>
             <button class="menu-action" id="settings-button" type="button">⚙ Настройки</button>
             <div class="menu-footer">
-              <span>v1.0 alpha</span>
+              <span>v1.0</span>
               <button class="language-toggle" id="language-toggle" type="button" aria-label="Переключить язык">EN</button>
             </div>
           </div>
@@ -192,5 +196,6 @@
     <script src="table-language.js?v=4"></script>
     <script src="sound-polish.js?v=10"></script>
     <script src="selection-sound-polish.js?v=1"></script>
+    <script src="yandex-games-bridge.js?v=1"></script>
   </body>
 </html>
